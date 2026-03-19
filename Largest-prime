@@ -1,0 +1,88 @@
+import math
+import time
+import unittest
+from typing import Optional
+
+
+def sieve_of_eratosthenes(limit: int) -> list[bool]:
+
+    if limit < 2:
+        raise ValueError(f"Limit must be >= 2, got {limit}.")
+
+    is_prime = bytearray([1]) * limit 
+    is_prime[0] = 0
+    is_prime[1] = 0
+
+    for i in range(2, math.isqrt(limit) + 1):
+        if is_prime[i]:
+
+            is_prime[i * i : limit : i] = bytearray(len(is_prime[i * i : limit : i]))
+
+    return is_prime
+
+
+def largest_prime_under(limit: int) -> Optional[int]:
+
+    if not isinstance(limit, int) or limit < 3:
+        raise ValueError(f"Limit must be an integer >= 3, got {limit!r}.")
+
+    is_prime = sieve_of_eratosthenes(limit)
+
+    for n in range(limit - 1, 1, -1):
+        if is_prime[n]:
+            return n
+
+    return None 
+
+
+def all_primes_under(limit: int) -> list[int]:
+
+    if not isinstance(limit, int) or limit < 2:
+        raise ValueError(f"Limit must be an integer >= 2, got {limit!r}.")
+
+    is_prime = sieve_of_eratosthenes(limit)
+    return [i for i, prime in enumerate(is_prime) if prime]
+
+
+class TestPrimeSieve(unittest.TestCase):
+
+    def test_known_largest_primes(self):
+        self.assertEqual(largest_prime_under(10), 7)
+        self.assertEqual(largest_prime_under(20), 19)
+        self.assertEqual(largest_prime_under(100), 97)
+        self.assertEqual(largest_prime_under(1000), 997)
+
+    def test_all_primes_small(self):
+        self.assertEqual(all_primes_under(10), [2, 3, 5, 7])
+        self.assertEqual(all_primes_under(20), [2, 3, 5, 7, 11, 13, 17, 19])
+
+    def test_invalid_inputs(self):
+        with self.assertRaises(ValueError):
+            largest_prime_under(2)
+        with self.assertRaises(ValueError):
+            largest_prime_under(-10)
+        with self.assertRaises(ValueError):
+            largest_prime_under("million") 
+    def test_prime_boundary(self):
+    
+        self.assertEqual(largest_prime_under(8), 7)
+
+        self.assertEqual(largest_prime_under(12), 11)
+
+    def test_one_million(self):
+        result = largest_prime_under(1_000_000)
+        self.assertEqual(result, 999_983)
+
+
+if __name__ == "__main__":
+    LIMIT = 1_000_000
+
+    start = time.perf_counter()
+    result = largest_prime_under(LIMIT)
+    elapsed = time.perf_counter() - start
+
+    print(f"Largest prime under {LIMIT:,} → {result:,}")
+    print(f"Computed in {elapsed * 1000:.2f} ms")
+
+    print("\nRunning unit tests...")
+    unittest.main(argv=[""], exit=False, verbosity=2)
